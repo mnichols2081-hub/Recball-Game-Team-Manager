@@ -1,0 +1,17 @@
+{
+  "name": "Paintball Game Day Helper",
+  "short_name": "Game Day PB",
+  "description": "Run recball and woodsball rounds with team balancing, timer, and scoring.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#141915",
+  "theme_color": "#4f772d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

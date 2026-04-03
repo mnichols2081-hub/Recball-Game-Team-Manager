@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f772d" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>Paintball Game Day Helper</title>
+  <style>
+    :root {
+      --bg: #141915;
+      --bg-soft: #20281e;
+      --panel: rgba(238, 242, 230, 0.96);
+      --panel-strong: #f7f7f2;
+      --text: #152014;
+      --muted: #5c6852;
+      --line: rgba(46, 65, 40, 0.18);
+      --accent: #4f772d;
+      --accent-dark: #31511e;
+      --accent-soft: #d7e4bf;
+      --alert: #b7410e;
+      --sand: #e7d8b1;
+      --shadow: 0 18px 44px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #edf2e2;
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at top left, rgba(113, 148, 86, 0.35), transparent 28%),
+        radial-gradient(circle at top right, rgba(188, 124, 69, 0.2), transparent 20%),
+        linear-gradient(160deg, #11160f 0%, #1c2318 45%, #0a0d09 100%);
+      padding: 18px;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 24px 24px;
+      opacity: 0.25;
+    }
+
+    .app {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      background:
+        linear-gradient(135deg, rgba(55, 81, 31, 0.94), rgba(29, 43, 22, 0.96)),
+        linear-gradient(45deg, rgba(255,255,255,0.05), transparent);
+      border: 1px solid rgba(217, 231, 201, 0.14);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      right: -40px;
+      top: -70px;
+      background: radial-gradient(circle, rgba(231, 216, 177, 0.22), transparent 70%);
+      border-radius: 50%;
+    }
+
+    .brand {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .brand-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: rgba(244, 247, 235, 0.94);
+      object-fit: contain;
+      padding: 8px;
+      box-shadow: inset 0 0 0 1px rgba(49, 81, 30, 0.12);
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.72rem;
+      opacity: 0.8;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      line-height: 0.95;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      max-width: 760px;
+      color: rgba(241, 245, 232, 0.92);
+      font-size: 1rem;
+    }
+
+    .overview {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      margin-top: 18px;
+    }
+
+    .overview-card {
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(244, 247, 235, 0.09);
+      border: 1px solid rgba(240, 245, 231, 0.12);
+      backdrop-filter: blur(6px);
+    }
+
+    .overview-label {
+      display: block;
+      opacity: 0.8;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+    }
+
+    .overview-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+
+    .layout {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1.2fr 1fr;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 22px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2, .panel h3 {
+      margin: 0 0 12px;
+      line-height: 1.05;
+    }
+
+    .panel h2 {
+      font-size: 1.3rem;
+    }
+
+    .hint {
+      margin: -4px 0 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    textarea, input, select {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(49, 81, 30, 0.22);
+      padding: 11px 12px;
+      font: inherit;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.86);
+    }
+
+    textarea {
+      min-height: 210px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 10px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:hover { filter: brightness(1.02); }
+    button:active { transform: translateY(1px); }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #6e8f42);
+      color: #fff;
+    }
+
+    .secondary {
+      background: linear-gradient(135deg, #b77b37, #8f5a1f);
+      color: #fff;
+    }
+
+    .ghost {
+      background: #eaeede;
+      color: var(--text);
+    }
+
+    .status {
+      min-height: 1.3em;
+      margin-top: 12px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .mode-strip {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      margin-bottom: 14px;
+    }
+
+    .mode-card {
+      border-radius: 16px;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .mode-card strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent-dark);
+    }
+
+    .mode-card span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .teams {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .team-card {
+      border-radius: 18px;
+      padding: 14px;
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+    }
+
+    .team-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .team-name {
+      margin: 0;
+      color: var(--accent-dark);
+      font-size: 1.08rem;
+    }
+
+    .score-pill {
+      min-width: 44px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      text-align: center;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .team-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .roster {
+      list-style: none;
+      margin: 0 0 12px;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+    }
+
+    .roster li {
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: #eef3e6;
+      border: 1px solid rgba(49, 81, 30, 0.1);
+    }
+
+    .score-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .score-actions button {
+      flex: 1;
+      min-width: 84px;
+      border-radius: 12px;
+    }
+
+    .timer-shell {
+      display: grid;
+      gap: 14px;
+      border-radius: 20px;
+      background:
+        linear-gradient(140deg, rgba(24, 31, 22, 0.98), rgba(43, 54, 33, 0.96));
+      padding: 18px;
+      color: #eef5e2;
+      box-shadow: inset 0 0 0 1px rgba(230, 237, 219, 0.08);
+    }
+
+    .timer-readout {
+      font-size: clamp(2.4rem, 8vw, 4.4rem);
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: 0.04em;
+    }
+
+    .timer-sub {
+      color: rgba(237, 244, 225, 0.78);
+    }
+
+    .mini-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+
+    .mini-card {
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(249, 252, 243, 0.08);
+      border: 1px solid rgba(237, 244, 225, 0.12);
+    }
+
+    .mini-card span {
+      display: block;
+      font-size: 0.8rem;
+      opacity: 0.72;
+      margin-bottom: 6px;
+    }
+
+    .mini-card strong {
+      font-size: 1.25rem;
+    }
+
+    .history-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .history-list li {
+      border-radius: 14px;
+      padding: 12px;
+      background: #f8faf4;
+      border: 1px solid var(--line);
+    }
+
+    .history-list strong {
+      color: var(--accent-dark);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .history-empty {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 12px; }
+      .hero, .panel { border-radius: 18px; padding: 14px; }
+      .brand { align-items: flex-start; }
+      .brand-logo { width: 58px; height: 58px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; }
+      .actions button { width: 100%; }
+      .score-actions { flex-direction: column; }
+      .score-actions button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="brand">
+        <img class="brand-logo" src="./c1d-logo.png" alt="Paintball app logo" />
+        <div>
+          <p class="eyebrow">Woodsball / Recball</p>
+          <h1>Paintball Game Day Helper</h1>
+        </div>
+      </div>
+      <p>Run better walk-on games with quick roster balancing, round presets, a live field timer, and a scoreboard you can use right from a phone between rounds.</p>
+
+      <div class="overview">
+        <div class="overview-card">
+          <span class="overview-label">Players ready</span>
+          <div class="overview-value" id="playerCountStat">0</div>
+        </div>
+          <div class="overview-card">
+            <span class="overview-label">Current mode</span>
+            <div class="overview-value" id="modeStat">Team Deathmatch</div>
+          </div>
+        <div class="overview-card">
+          <span class="overview-label">Round timer</span>
+          <div class="overview-value" id="timerStat">10:00</div>
+        </div>
+        <div class="overview-card">
+          <span class="overview-label">Rounds logged</span>
+          <div class="overview-value" id="roundCountStat">0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="stack">
+        <article class="panel">
+          <h2>Roster & Round Setup</h2>
+          <p class="hint">Drop in the player list, pick the style of game, then build balanced teams for the next round.</p>
+
+          <label for="players">Players (one per line)</label>
+          <textarea id="players" placeholder="Add player names here when you're ready."></textarea>
+
+          <div class="form-grid">
+            <div>
+              <label for="teamCount">Teams</label>
+              <input id="teamCount" type="number" min="2" max="6" value="2" />
+            </div>
+            <div>
+              <label for="teamSetupMode">Team Setup</label>
+              <select id="teamSetupMode">
+                <option value="random">Full team randomizer</option>
+                <option value="captains">Random captains only</option>
+                <option value="manual-captains">Manual captains</option>
+              </select>
+            </div>
+            <div>
+              <label for="roundMinutes">Round Length (minutes)</label>
+              <input id="roundMinutes" type="number" min="3" max="45" value="10" />
+            </div>
+            <div>
+              <label for="gameMode">Game Mode</label>
+              <select id="gameMode">
+                <option value="Capture the Flag">Capture the Flag</option>
+                <option value="Attack / Defend">Attack / Defend</option>
+                <option value="Team Deathmatch">Team Deathmatch</option>
+                <option value="Fooseball">Fooseball</option>
+                <option value="VIP">VIP</option>
+                <option value="Kill Confirmed">Kill Confirmed</option>
+                <option value="Silent Game">Silent Game</option>
+              </select>
+            </div>
+            <div>
+              <label for="fieldSelect">Field</label>
+              <select id="fieldSelect">
+                <option value="Base">Base</option>
+                <option value="Terminal">Terminal</option>
+                <option value="Tireball">Tireball</option>
+                <option value="Village">Village</option>
+                <option value="Market">Market</option>
+                <option value="Woodsball">Woodsball</option>
+              </select>
+            </div>
+            <div>
+              <label for="fieldNote">Field Note</label>
+              <input id="fieldNote" type="text" maxlength="80" placeholder="Spawn swap, fort side, defend north trail..." />
+            </div>
+            <div>
+              <label for="keepTeamsToggle">Team Lock</label>
+              <select id="keepTeamsToggle">
+                <option value="locked">Keep teams all day</option>
+                <option value="shuffle">Shuffle next round</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="manualCaptainsWrap" style="display:none; margin-top: 12px;">
+            <label for="manualCaptains">Captains (one per line, in team order)</label>
+            <textarea id="manualCaptains" placeholder="Captain for ORANGE&#10;Captain for YELLOW" style="min-height: 120px;"></textarea>
+            <p class="hint" style="margin-top: 8px;">Enter one captain per team. The app will use ORANGE, YELLOW, Team 3, and so on in order.</p>
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="generateBtn">Generate Round</button>
+            <button class="secondary" id="randomModeBtn">Random Mode</button>
+            <button class="secondary" id="nextRoundBtn">Next Round</button>
+            <button class="ghost" id="copyBtn">Copy Summary</button>
+            <button class="ghost" id="resetBtn">Reset Day</button>
+          </div>
+
+          <p class="status" id="status"></p>
+        </article>
+
+        <article class="panel">
+          <h2>Mode Brief</h2>
+          <div class="mode-strip" id="modeStrip"></div>
+        </article>
+
+        <article class="panel">
+          <h2>Round History</h2>
+          <div id="history"></div>
+        </article>
+      </div>
+
+      <div class="stack">
+        <article class="panel">
+          <h2>Live Round</h2>
+          <div class="timer-shell">
+            <div>
+              <div class="timer-readout" id="timerReadout">10:00</div>
+              <div class="timer-sub" id="timerLabel">Ready for the next game</div>
+            </div>
+
+            <div class="actions">
+              <button class="primary" id="startTimerBtn">Start Timer</button>
+              <button class="secondary" id="pauseTimerBtn">Pause</button>
+              <button class="ghost" id="resetTimerBtn">Reset Timer</button>
+            </div>
+
+            <div class="mini-grid">
+              <div class="mini-card">
+                <span>Field</span>
+                <strong id="fieldMeta">Base</strong>
+              </div>
+              <div class="mini-card">
+                <span>Mode</span>
+                <strong id="modeMeta">Team Deathmatch</strong>
+              </div>
+              <div class="mini-card">
+                <span>Round</span>
+                <strong id="roundMeta">#1</strong>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h2>Teams, Captains & Scoreboard</h2>
+          <div id="teams" class="teams"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const modeDetails = {
+      'Capture the Flag': 'Grab the opposing flag and bring it home or hold control when time expires.',
+      'Attack / Defend': 'One side pushes an objective while the other side delays and protects it.',
+      'Team Deathmatch': 'Two teams battle through the full round and the side with the most players left or points wins.',
+      'Fooseball': 'Players stay in assigned lanes or zones like table foosball, forcing controlled movement and shooting angles.',
+      'VIP': 'One player must be escorted safely while the other team hunts them down before extraction.',
+      'Kill Confirmed': 'Eliminations only count when the team confirms them by reaching the hit location or token.',
+      'Silent Game': 'No calling positions or coaching once the round starts, forcing quiet movement and awareness.'
+    };
+
+    const playersInput = document.getElementById('players');
+    const teamCountInput = document.getElementById('teamCount');
+    const teamSetupModeInput = document.getElementById('teamSetupMode');
+    const manualCaptainsWrap = document.getElementById('manualCaptainsWrap');
+    const manualCaptainsInput = document.getElementById('manualCaptains');
+    const roundMinutesInput = document.getElementById('roundMinutes');
+    const gameModeInput = document.getElementById('gameMode');
+    const fieldSelectInput = document.getElementById('fieldSelect');
+    const fieldNoteInput = document.getElementById('fieldNote');
+    const keepTeamsToggle = document.getElementById('keepTeamsToggle');
+    const generateBtn = document.getElementById('generateBtn');
+    const randomModeBtn = document.getElementById('randomModeBtn');
+    const nextRoundBtn = document.getElementById('nextRoundBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const startTimerBtn = document.getElementById('startTimerBtn');
+    const pauseTimerBtn = document.getElementById('pauseTimerBtn');
+    const resetTimerBtn = document.getElementById('resetTimerBtn');
+    const teamsEl = document.getElementById('teams');
+    const historyEl = document.getElementById('history');
+    const statusEl = document.getElementById('status');
+    const modeStrip = document.getElementById('modeStrip');
+    const timerReadout = document.getElementById('timerReadout');
+    const timerLabel = document.getElementById('timerLabel');
+    const fieldMeta = document.getElementById('fieldMeta');
+    const modeMeta = document.getElementById('modeMeta');
+    const roundMeta = document.getElementById('roundMeta');
+    const playerCountStat = document.getElementById('playerCountStat');
+    const modeStat = document.getElementById('modeStat');
+    const timerStat = document.getElementById('timerStat');
+    const roundCountStat = document.getElementById('roundCountStat');
+
+    const teamNames = ['ORANGE', 'YELLOW', 'Team 3', 'Team 4', 'Team 5', 'Team 6'];
+    const gameModes = Object.keys(modeDetails);
+
+    const state = {
+      teams: [],
+      roundNumber: 1,
+      history: [],
+      timerRemaining: 600,
+      timerRunning: false,
+      timerDuration: 600,
+      timerInterval: null,
+      lockedTeams: true
+    };
+
+    function parsePlayers() {
+      const names = playersInput.value
+        .split('\n')
+        .map((name) => name.trim())
+        .filter(Boolean);
+
+      return [...new Set(names)];
+    }
+
+    function parseCaptainNames() {
+      const names = manualCaptainsInput.value
+        .split('\n')
+        .map((name) => name.trim())
+        .filter(Boolean);
+
+      return [...new Set(names)];
+    }
+
+    function shuffle(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function createTeams(players, teamCount) {
+      const randomized = shuffle(players);
+      const teams = Array.from({ length: teamCount }, (_, index) => ({
+        name: teamNames[index] || `Team ${index + 1}`,
+        players: [],
+        score: 0
+      }));
+
+      randomized.forEach((player, index) => {
+        teams[index % teamCount].players.push(player);
+      });
+
+      return teams;
+    }
+
+    function createCaptainTeams(players, teamCount) {
+      const randomized = shuffle(players);
+      return Array.from({ length: teamCount }, (_, index) => ({
+        name: teamNames[index] || `Team ${index + 1}`,
+        captain: randomized[index] || 'Captain TBD',
+        players: [],
+        score: 0
+      }));
+    }
+
+    function createManualCaptainTeams(captains, teamCount) {
+      return Array.from({ length: teamCount }, (_, index) => ({
+        name: teamNames[index] || `Team ${index + 1}`,
+        captain: captains[index] || 'Captain TBD',
+        players: [],
+        score: 0
+      }));
+    }
+
+    function randomizeMode() {
+      const availableModes = gameModes.filter((mode) => mode !== gameModeInput.value);
+      const pool = availableModes.length ? availableModes : gameModes;
+      const selectedMode = pool[Math.floor(Math.random() * pool.length)];
+      gameModeInput.value = selectedMode;
+      renderModeBrief();
+      updateOverview();
+      return selectedMode;
+    }
+
+    function formatTime(totalSeconds) {
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function updateOverview() {
+      playerCountStat.textContent = parsePlayers().length;
+      modeStat.textContent = gameModeInput.value;
+      timerStat.textContent = formatTime(state.timerRemaining);
+      roundCountStat.textContent = state.history.length;
+      modeMeta.textContent = gameModeInput.value;
+      fieldMeta.textContent = fieldSelectInput.value;
+      roundMeta.textContent = `#${state.roundNumber}`;
+    }
+
+    function buildFieldSummary() {
+      const fieldName = fieldSelectInput.value;
+      const note = fieldNoteInput.value.trim();
+      return note ? `${fieldName} - ${note}` : fieldName;
+    }
+
+    function syncTeamSetupUI() {
+      const manualMode = teamSetupModeInput.value === 'manual-captains';
+      manualCaptainsWrap.style.display = manualMode ? 'block' : 'none';
+    }
+
+    function renderModeBrief() {
+      modeStrip.innerHTML = '';
+      Object.entries(modeDetails).forEach(([mode, detail]) => {
+        const card = document.createElement('div');
+        card.className = 'mode-card';
+        if (mode === gameModeInput.value) {
+          card.style.background = 'var(--accent-soft)';
+          card.style.borderColor = 'rgba(49, 81, 30, 0.24)';
+        }
+
+        const title = document.createElement('strong');
+        title.textContent = mode;
+        const body = document.createElement('span');
+        body.textContent = detail;
+
+        card.appendChild(title);
+        card.appendChild(body);
+        modeStrip.appendChild(card);
+      });
+    }
+
+    function renderTeams() {
+      teamsEl.innerHTML = '';
+
+      if (!state.teams.length) {
+        teamsEl.innerHTML = '<p class="history-empty">Generate a round to see teams, captains, and scoring controls.</p>';
+        return;
+      }
+
+      state.teams.forEach((team, index) => {
+        const card = document.createElement('section');
+        card.className = 'team-card';
+
+        const header = document.createElement('div');
+        header.className = 'team-header';
+
+        const title = document.createElement('h3');
+        title.className = 'team-name';
+        title.textContent = team.name;
+
+        const score = document.createElement('div');
+        score.className = 'score-pill';
+        score.textContent = team.score;
+
+        header.appendChild(title);
+        header.appendChild(score);
+
+        const meta = document.createElement('div');
+        meta.className = 'team-meta';
+        const rosterCountLabel = team.captain
+          ? `${team.players.length} drafted players`
+          : `${team.players.length} players`;
+        meta.innerHTML = `<span>${rosterCountLabel}</span><span>${index + 1}/${state.teams.length}</span>`;
+
+        const roster = document.createElement('ul');
+        roster.className = 'roster';
+        if (team.captain) {
+          const captainItem = document.createElement('li');
+          captainItem.textContent = `Captain: ${team.captain}`;
+          roster.appendChild(captainItem);
+        }
+        team.players.forEach((player) => {
+          const item = document.createElement('li');
+          item.textContent = player;
+          roster.appendChild(item);
+        });
+
+        if (!team.players.length && team.captain) {
+          const helperItem = document.createElement('li');
+          helperItem.textContent = 'Add the rest of this team manually after captains are picked.';
+          roster.appendChild(helperItem);
+        }
+
+        const controls = document.createElement('div');
+        controls.className = 'score-actions';
+
+        const addButton = document.createElement('button');
+        addButton.className = 'primary';
+        addButton.textContent = '+1 point';
+        addButton.addEventListener('click', () => changeScore(index, 1));
+
+        const subtractButton = document.createElement('button');
+        subtractButton.className = 'ghost';
+        subtractButton.textContent = '-1 point';
+        subtractButton.addEventListener('click', () => changeScore(index, -1));
+
+        controls.appendChild(addButton);
+        controls.appendChild(subtractButton);
+
+        card.appendChild(header);
+        card.appendChild(meta);
+        card.appendChild(roster);
+        card.appendChild(controls);
+        teamsEl.appendChild(card);
+      });
+    }
+
+    function renderHistory() {
+      if (!state.history.length) {
+        historyEl.innerHTML = '<p class="history-empty">No rounds logged yet. Finish a game and use Copy Summary if you want to share results.</p>';
+        return;
+      }
+
+      const list = document.createElement('ul');
+      list.className = 'history-list';
+
+      [...state.history].reverse().forEach((entry) => {
+        const item = document.createElement('li');
+        const title = document.createElement('strong');
+        title.textContent = `Round ${entry.round} • ${entry.mode}`;
+        const summary = document.createElement('div');
+        summary.textContent = `${entry.scores} • ${entry.field}`;
+        const rosterLine = document.createElement('div');
+        rosterLine.style.color = 'var(--muted)';
+        rosterLine.style.marginTop = '4px';
+        rosterLine.textContent = entry.roster;
+
+        item.appendChild(title);
+        item.appendChild(summary);
+        item.appendChild(rosterLine);
+        list.appendChild(item);
+      });
+
+      historyEl.innerHTML = '';
+      historyEl.appendChild(list);
+    }
+
+    function setStatus(message, isAlert = false) {
+      statusEl.textContent = message;
+      statusEl.style.color = isAlert ? 'var(--alert)' : 'var(--muted)';
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      state.timerRunning = false;
+    }
+
+    function updateTimerUI() {
+      timerReadout.textContent = formatTime(state.timerRemaining);
+      timerStat.textContent = formatTime(state.timerRemaining);
+      updateOverview();
+    }
+
+    function resetTimer() {
+      stopTimer();
+      state.timerRemaining = state.timerDuration;
+      timerLabel.textContent = 'Ready for the next game';
+      updateTimerUI();
+    }
+
+    function applyRoundSettings() {
+      const minutes = Number(roundMinutesInput.value);
+      if (!Number.isInteger(minutes) || minutes < 3 || minutes > 45) {
+        setStatus('Round length must be between 3 and 45 minutes.', true);
+        return false;
+      }
+
+      state.timerDuration = minutes * 60;
+      state.timerRemaining = minutes * 60;
+      timerLabel.textContent = 'Ready for the next game';
+      updateTimerUI();
+      return true;
+    }
+
+    function logRound() {
+      if (!state.teams.length) {
+        return;
+      }
+
+      const existing = state.history.find((entry) => entry.round === state.roundNumber);
+      const summary = state.teams.map((team) => `${team.name} ${team.score}`).join(' • ');
+      const rosterText = state.teams.map((team) => {
+        const members = team.players.length ? team.players.join(', ') : 'No roster yet';
+        return team.captain
+          ? `${team.name} (Captain ${team.captain}): ${members}`
+          : `${team.name}: ${members}`;
+      }).join(' | ');
+      const record = {
+        round: state.roundNumber,
+        mode: gameModeInput.value,
+        field: buildFieldSummary(),
+        scores: summary,
+        roster: rosterText
+      };
+
+      if (existing) {
+        Object.assign(existing, record);
+      } else {
+        state.history.push(record);
+      }
+
+      renderHistory();
+      updateOverview();
+    }
+
+    function changeScore(index, delta) {
+      const team = state.teams[index];
+      if (!team) {
+        return;
+      }
+
+      team.score = Math.max(0, team.score + delta);
+      renderTeams();
+      logRound();
+    }
+
+    function generateRound(incrementRound, randomizeGameMode = false) {
+      const players = parsePlayers();
+      const manualCaptains = parseCaptainNames();
+      const teamCount = Number(teamCountInput.value);
+      const keepTeamsLocked = keepTeamsToggle.value === 'locked';
+      const captainMode = teamSetupModeInput.value === 'captains';
+      const manualCaptainMode = teamSetupModeInput.value === 'manual-captains';
+
+      if (!Number.isInteger(teamCount) || teamCount < 2 || teamCount > 6) {
+        setStatus('Pick between 2 and 6 teams.', true);
+        return;
+      }
+
+      if (!manualCaptainMode && players.length < 2) {
+        setStatus('Add at least 2 players.', true);
+        return;
+      }
+
+      if (!manualCaptainMode && teamCount > players.length) {
+        setStatus('You cannot have more teams than players.', true);
+        return;
+      }
+
+      if (!captainMode && !manualCaptainMode && players.length < 4) {
+        setStatus('Add at least 4 players so the teams are useful.', true);
+        return;
+      }
+
+      if (manualCaptainMode && manualCaptains.length < teamCount) {
+        setStatus(`Add ${teamCount} captain names so each team has one.`, true);
+        return;
+      }
+
+      if (!applyRoundSettings()) {
+        return;
+      }
+
+      if (incrementRound && state.teams.length) {
+        logRound();
+        state.roundNumber += 1;
+      }
+
+      if (randomizeGameMode) {
+        randomizeMode();
+      }
+
+      const canReuseTeams =
+        incrementRound &&
+        keepTeamsLocked &&
+        state.teams.length === teamCount &&
+        state.teams.flatMap((team) => team.players).length === players.length &&
+        !state.teams.some((team) => team.captain) &&
+        !captainMode &&
+        !manualCaptainMode;
+
+      if (canReuseTeams) {
+        state.teams = state.teams.map((team) => ({
+          ...team,
+          score: 0
+        }));
+      } else if (manualCaptainMode) {
+        state.teams = createManualCaptainTeams(manualCaptains, teamCount);
+      } else if (captainMode) {
+        state.teams = createCaptainTeams(players, teamCount);
+      } else {
+        state.teams = createTeams(players, teamCount);
+      }
+
+      state.lockedTeams = keepTeamsLocked;
+      renderTeams();
+      renderModeBrief();
+      resetTimer();
+      updateOverview();
+      setStatus(
+        canReuseTeams
+          ? `Round ${state.roundNumber} is ready on ${fieldSelectInput.value}. Teams stayed locked for the day.`
+          : manualCaptainMode
+            ? `Round ${state.roundNumber} is ready on ${fieldSelectInput.value}. Manual captains were assigned for ${teamCount} teams.`
+          : captainMode
+            ? `Round ${state.roundNumber} is ready on ${fieldSelectInput.value}. Captains were picked for ${teamCount} teams.`
+          : `Round ${state.roundNumber} is ready on ${fieldSelectInput.value}: ${players.length} players split into ${teamCount} balanced teams.`
+      );
+    }
+
+    function startTimer() {
+      if (!state.teams.length) {
+        setStatus('Generate a round before starting the timer.', true);
+        return;
+      }
+
+      if (state.timerRunning) {
+        return;
+      }
+
+      state.timerRunning = true;
+      timerLabel.textContent = `${gameModeInput.value} is live`;
+      state.timerInterval = setInterval(() => {
+        state.timerRemaining -= 1;
+        if (state.timerRemaining <= 0) {
+          state.timerRemaining = 0;
+          stopTimer();
+          timerLabel.textContent = 'Round complete. Call the game.';
+        }
+        updateTimerUI();
+      }, 1000);
+      updateTimerUI();
+    }
+
+    function pauseTimer() {
+      if (!state.timerRunning) {
+        return;
+      }
+      stopTimer();
+      timerLabel.textContent = 'Timer paused';
+      updateTimerUI();
+    }
+
+    async function copySummary() {
+      if (!state.teams.length) {
+        setStatus('Nothing to copy yet. Generate a round first.', true);
+        return;
+      }
+
+      logRound();
+
+      const summary = [
+        `Paintball Game Day Helper`,
+        `Round ${state.roundNumber}`,
+        `Mode: ${gameModeInput.value}`,
+        `Field: ${buildFieldSummary()}`,
+        `Timer: ${formatTime(state.timerRemaining)} remaining`,
+        '',
+        ...state.teams.map((team) => `${team.name} (${team.score})\n- ${team.players.join('\n- ')}`),
+        '',
+        `History`,
+        ...state.history.map((entry) => `Round ${entry.round}: ${entry.scores} | ${entry.mode} | ${entry.field}`)
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(summary);
+        setStatus('Round summary copied to clipboard.');
+      } catch {
+        setStatus('Clipboard is unavailable in this browser context.', true);
+      }
+    }
+
+    function resetDay() {
+      stopTimer();
+      state.teams = [];
+      state.history = [];
+      state.roundNumber = 1;
+      playersInput.value = '';
+      teamCountInput.value = 2;
+      roundMinutesInput.value = 10;
+      teamSetupModeInput.value = 'random';
+      manualCaptainsInput.value = '';
+      gameModeInput.value = 'Team Deathmatch';
+      fieldSelectInput.value = 'Base';
+      fieldNoteInput.value = '';
+      keepTeamsToggle.value = 'locked';
+      state.lockedTeams = true;
+      applyRoundSettings();
+      renderTeams();
+      renderHistory();
+      renderModeBrief();
+      updateOverview();
+      setStatus('Game day reset. Ready to build the first round again.');
+    }
+
+    generateBtn.addEventListener('click', () => generateRound(false));
+    randomModeBtn.addEventListener('click', () => {
+      const selectedMode = randomizeMode();
+      setStatus(`Game mode randomized to ${selectedMode}. Generate the round when you're ready.`);
+    });
+    nextRoundBtn.addEventListener('click', () => generateRound(true, true));
+    copyBtn.addEventListener('click', copySummary);
+    resetBtn.addEventListener('click', resetDay);
+    startTimerBtn.addEventListener('click', startTimer);
+    pauseTimerBtn.addEventListener('click', pauseTimer);
+    resetTimerBtn.addEventListener('click', resetTimer);
+    gameModeInput.addEventListener('change', () => {
+      renderModeBrief();
+      updateOverview();
+    });
+    fieldSelectInput.addEventListener('change', updateOverview);
+    fieldNoteInput.addEventListener('input', updateOverview);
+    keepTeamsToggle.addEventListener('change', () => {
+      state.lockedTeams = keepTeamsToggle.value === 'locked';
+      setStatus(
+        state.lockedTeams
+          ? 'Teams will stay locked for the day unless you switch to shuffle.'
+          : 'Next Round will reshuffle teams.'
+      );
+    });
+    playersInput.addEventListener('input', updateOverview);
+    teamSetupModeInput.addEventListener('change', () => {
+      syncTeamSetupUI();
+      setStatus(
+        teamSetupModeInput.value === 'captains'
+          ? 'Random captain mode is on. The app will only choose captains for each team.'
+          : teamSetupModeInput.value === 'manual-captains'
+            ? 'Manual captain mode is on. Enter one captain name per team.'
+            : 'Full team randomizer is on.'
+      );
+    });
+    roundMinutesInput.addEventListener('change', applyRoundSettings);
+
+    playersInput.value = '';
+    fieldSelectInput.value = 'Base';
+    keepTeamsToggle.value = 'locked';
+    teamSetupModeInput.value = 'random';
+    manualCaptainsInput.value = '';
+    applyRoundSettings();
+    syncTeamSetupUI();
+    renderModeBrief();
+    renderTeams();
+    renderHistory();
+    updateOverview();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {
+          // The app remains functional without offline caching.
+        });
+      });
+    }
+  </script>
+</body>
+</html>
